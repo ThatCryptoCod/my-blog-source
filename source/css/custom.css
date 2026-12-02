@@ -1,16 +1,14 @@
-/* ==========================================================
-   0. 剑柄位置（鼠标光标和特效共用）
-   ========================================================== */
-
+/* ═══════════════════════════════════════════════════════════
+   [01] 基础变量
+   ═══════════════════════════════════════════════════════════ */
 :root {
   --hilt-x: 82%;
   --hilt-y: 76%;
 }
 
-/* ==========================================================
-   1. 真·MC粉色玻璃 + 悬浮
-   ========================================================== */
-
+/* ═══════════════════════════════════════════════════════════
+   [02] 粉色玻璃卡片
+   ═══════════════════════════════════════════════════════════ */
 #recent-posts > .recent-post-item,
 .card-widget {
   border-radius: 0 !important;
@@ -37,26 +35,24 @@
 }
 
 #recent-posts > .recent-post-item:nth-child(2n),
-.card-widget:nth-child(2n) {
-  animation-delay: -1.1s;
-}
+.card-widget:nth-child(2n) { animation-delay: -1.1s; }
 
 #recent-posts > .recent-post-item:nth-child(3n),
-.card-widget:nth-child(3n) {
-  animation-delay: -2.2s;
-}
+.card-widget:nth-child(3n) { animation-delay: -2.2s; }
 
 @keyframes mc-glass-float {
   0%, 100% { translate: 0 0; }
   50%      { translate: 0 -6px; }
 }
 
+/* 卡片内部留白 */
 #recent-posts > .recent-post-item > .recent-post-info,
 .card-widget > .item-headline,
 .card-widget > .card-content {
   padding: 10px !important;
 }
 
+/* 卡片内图片像素化 */
 #recent-posts > .recent-post-item img,
 .card-widget img,
 #recent-posts > .recent-post-item .post_cover {
@@ -65,10 +61,9 @@
   image-rendering: crisp-edges !important;
 }
 
-/* ==========================================================
-   2. 悬停互动：玻璃块被“拿起来”
-   ========================================================== */
-
+/* ═══════════════════════════════════════════════════════════
+   [03] 悬停互动：玻璃块被拿起来
+   ═══════════════════════════════════════════════════════════ */
 #recent-posts > .recent-post-item,
 .card-widget {
   transition:
@@ -87,20 +82,15 @@
     10px 20px 0 0 #d1d5db !important;
 }
 
-/* ==========================================================
-   3. 钻石剑光标
-   ========================================================== */
-
+/* ═══════════════════════════════════════════════════════════
+   [04] 钻石剑光标
+   ═══════════════════════════════════════════════════════════ */
 html.mc-sword-on,
-html.mc-sword-on * {
-  cursor: none !important;
-}
+html.mc-sword-on * { cursor: none !important; }
 
 html.mc-sword-on input,
 html.mc-sword-on textarea,
-html.mc-sword-on [contenteditable="true"] {
-  cursor: text !important;
-}
+html.mc-sword-on [contenteditable="true"] { cursor: text !important; }
 
 .mc-sword-cursor {
   position: fixed;
@@ -114,7 +104,6 @@ html.mc-sword-on [contenteditable="true"] {
   background: url('/img/diamond_sword.png') center / contain no-repeat;
   image-rendering: pixelated;
   opacity: 0;
-  can-rotate: 1;                 /* 无意义占位，兼容旧解析器 */
   transform-origin: var(--hilt-x) var(--hilt-y);
   transition: rotate 0.18s ease;
   will-change: transform, rotate;
@@ -123,10 +112,16 @@ html.mc-sword-on [contenteditable="true"] {
 .mc-sword-cursor.is-visible  { opacity: 1; }
 .mc-sword-cursor.is-swinging { opacity: 0; }
 
-/* ==========================================================
-   4. 左键三段连击 + 残影
-   ========================================================== */
+/* 火焰附加时的剑身辉光 */
+.mc-sword-cursor.is-fire {
+  filter:
+    drop-shadow(0 0 6px #ff8a00)
+    drop-shadow(0 0 16px rgba(255, 64, 0, .55));
+}
 
+/* ═══════════════════════════════════════════════════════════
+   [05] 左键三段连击
+   ═══════════════════════════════════════════════════════════ */
 .sword-slash-container {
   position: fixed;
   inset: 0;
@@ -134,20 +129,13 @@ html.mc-sword-on [contenteditable="true"] {
   overflow: hidden;
   pointer-events: none;
 
-  /* 剑尖相对剑柄的方向与长度 */
   --blade-angle: -137deg;
   --blade-len: 46px;
-
-  /* 右键举剑：剑尖转到正上方 */
-  --block-angle: calc(-90deg - var(--blade-angle));
-
-  /* 第三段突刺：剑转到水平（朝左） */
   --thrust-angle: calc(-180deg - var(--blade-angle));
 }
 
 .sword-slash,
-.sword-slash-ghost,
-.sword-block {
+.sword-slash-ghost {
   position: absolute;
   width: 64px;
   height: 64px;
@@ -158,16 +146,18 @@ html.mc-sword-on [contenteditable="true"] {
   transform-origin: var(--hilt-x) var(--hilt-y);
 }
 
-.sword-slash {
-  opacity: 0;
-  will-change: transform, opacity;
-}
+.sword-slash { opacity: 0; will-change: transform, opacity; }
 
 .sword-slash-ghost {
   opacity: 0;
   filter: grayscale(1) brightness(1.6);
   animation: sword-ghost-fade 0.2s linear forwards;
   will-change: opacity;
+}
+
+/* 火焰附加期间残影变火色 */
+.sword-slash-ghost.is-fire {
+  filter: sepia(1) saturate(6) hue-rotate(-25deg) brightness(1.25);
 }
 
 /* 第一段：下劈，收在 -130° */
@@ -179,7 +169,7 @@ html.mc-sword-on [contenteditable="true"] {
   100% { transform: rotate(-130deg) scale(1);    opacity: 0; }
 }
 
-/* 第二段：从 -130° 起手，向上 150° 到 +20° */
+/* 第二段：-130° → +20°，向上 150° */
 @keyframes sword-slash-2 {
   0%   { transform: rotate(-130deg) scale(1);    opacity: 1; }
   12%  { transform: rotate(-130deg) scale(1.05); opacity: 1; }
@@ -187,7 +177,7 @@ html.mc-sword-on [contenteditable="true"] {
   100% { transform: rotate(20deg)   scale(1);    opacity: 0; }
 }
 
-/* 第三段：从 +20° 起手，转水平向左突刺 */
+/* 第三段：水平突刺 */
 @keyframes sword-slash-3 {
   0%   { transform: rotate(20deg) scale(1); opacity: 1; }
   18%  { transform: translate(12px, 0) rotate(20deg) scale(0.9); opacity: 1; }
@@ -201,28 +191,9 @@ html.mc-sword-on [contenteditable="true"] {
   to   { opacity: 0; }
 }
 
-/* ==========================================================
-   5. 右键格挡 + 火焰螺旋
-   ========================================================== */
-
-.sword-block {
-  opacity: 0;
-  animation: sword-block 0.38s ease-out forwards;
-  will-change: transform, opacity;
-
-  filter:
-    drop-shadow(0 0 6px #ff8a00)
-    drop-shadow(0 0 16px rgba(255, 64, 0, .55));
-}
-
-/* 从当前收势角度起手，转到竖直 */
-@keyframes sword-block {
-  0%   { transform: rotate(var(--from-angle, 0deg)) scale(1); opacity: 1; }
-  22%  { transform: rotate(var(--block-angle)) scale(1.1); opacity: 1; }
-  70%  { transform: rotate(var(--block-angle)) scale(1.1); opacity: 1; }
-  100% { transform: rotate(var(--block-angle)) scale(1); opacity: 0; }
-}
-
+/* ═══════════════════════════════════════════════════════════
+   [06] 火焰粒子 / 闪光
+   ═══════════════════════════════════════════════════════════ */
 .mc-spark {
   position: absolute;
   width: var(--s, 4px);
@@ -255,13 +226,152 @@ html.mc-sword-on [contenteditable="true"] {
   100% { transform: scale(1.8); opacity: 0; }
 }
 
-/* ==========================================================
-   6. 减少动态效果
-   ========================================================== */
+/* ═══════════════════════════════════════════════════════════
+   [07] 页面底部：草地 / 村庄 / 铁傀儡
+   ═══════════════════════════════════════════════════════════ */
+.mc-world {
+  position: relative;
+  width: 100%;
+  height: 84px;
+  margin-top: 64px;
+  overflow: hidden;
+  line-height: 0;
+  pointer-events: none;
+  transition: height .5s ease;
+}
 
+.mc-world > svg {
+  display: none;
+  width: 100%;
+  height: 100%;
+}
+
+.mc-world.is-playing {
+  height: clamp(180px, 26vw, 320px);
+}
+
+.mc-world.is-playing > svg {
+  display: block;
+}
+/* ═══════════════════════════════════════════════════════════
+   [08] 夜晚遮罩
+   ═══════════════════════════════════════════════════════════ */
+.mc-night {
+  position: absolute;           /* 原来是 fixed */
+  inset: 0;
+  z-index: 2147483000;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(12, 20, 55, .48), rgba(20, 30, 70, .28));
+  opacity: 0;
+  transition: opacity 2s ease;
+}
+
+.mc-night.is-night { opacity: 1; }
+
+/* ═══════════════════════════════════════════════════════════
+   [09] 太阳 / 月亮开关
+   ═══════════════════════════════════════════════════════════ */
+.mc-sky-switch {
+  position: absolute;
+  left: 18px;
+  top: 14px;
+  width: 48px;
+  height: 48px;
+  z-index: 2147483001;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  opacity: .78;
+  pointer-events: auto;
+  transition: opacity .2s ease, transform .2s ease;
+}
+
+.mc-sky-switch:hover {
+  opacity: 1;
+  transform: scale(1.08);
+}
+
+.mc-sky-sun,
+.mc-sky-moon {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.mc-sky-moon { display: none; }
+
+.mc-sky-switch svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.mc-sky-switch.is-night .mc-sky-sun  { display: none; }
+.mc-sky-switch.is-night .mc-sky-moon { display: block; }
+/* ═══════════════════════════════════════════════════════════
+   [10] 太阳提示气泡
+   ═══════════════════════════════════════════════════════════ */
+.mc-sky-tip {
+  position: absolute;
+  left: 78px;
+  top: 22px;
+  z-index: 2147483001;
+  padding: 7px 11px;
+  background: #1d1d1d;
+  color: #fff;
+  border: 3px solid #d8d8d8;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, .35);
+  font: 12px/1.4 "Courier New", "Consolas", monospace;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-4px);
+  transition: opacity .15s ease, transform .15s ease;
+}
+
+.mc-sky-tip.is-on {
+  opacity: 1;
+  transform: translateY(0);
+}
+/* ═══════════════════════════════════════════════════════════
+   [11] 攻击力 HUD
+   ═══════════════════════════════════════════════════════════ */
+.mc-hud {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 2147483640;
+  padding: 8px 12px;
+  background: #2f2f2f;
+  border: 4px solid #d8d8d8;
+  box-shadow:
+    inset 0 0 0 3px #6f6f6f,
+    6px 6px 0 rgba(0, 0, 0, .35);
+  font: 13px/1.6 "Courier New", "Consolas", monospace;
+  color: #fff;
+  pointer-events: none;
+  display: none;
+}
+
+.mc-hud.is-on { display: block; }
+
+.mc-hud__row  { white-space: nowrap; }
+.mc-hud__atk  { color: #ffd166; font-size: 15px; }
+
+.mc-hud__buff {
+  display: none;
+  color: #ff8a00;
+}
+
+.mc-hud.is-buff .mc-hud__buff { display: block; }
+
+/* ═══════════════════════════════════════════════════════════
+   [12] 减少动态效果
+   ═══════════════════════════════════════════════════════════ */
 @media (prefers-reduced-motion: reduce) {
   #recent-posts > .recent-post-item,
-  .card-widget {
-    animation: none !important;
-  }
+  .card-widget { animation: none !important; }
+  .mc-world    { display: none !important; }
+  .mc-golem    { animation: none !important; }
 }
