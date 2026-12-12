@@ -1,6 +1,6 @@
 ---
-title: "Pikachu 靶场：存储型 XSS + CSRF Token 复合攻击链实验"
-description: "利用存储型 XSS 读取页面实时 CSRF Token，并携带 Token 完成 CSRF 修改操作的复合攻击链实验记录"
+title: "Pikachu 靶场：存储型 XSS + CSRF Token 复合攻击链通关记录"
+description: "利用存储型 XSS 读取页面实时 CSRF Token，并携带 Token 完成 CSRF 修改操作的复合攻击链记录"
 tags:
   - XSS
   - CSRF
@@ -9,9 +9,9 @@ tags:
 category: "Web安全实验"
 ---
 
-# Pikachu 靶场：存储型 XSS + CSRF Token 复合攻击链实验
+# Pikachu 靶场：存储型 XSS + CSRF Token 复合攻击链
 
-## 一、实验简介
+## 一、关卡简介
 
 普通 CSRF 攻击在服务端增加随机 Token 校验后无法直接利用，攻击者无法猜测受害者实时 Token。本实验利用**存储型 XSS**，在受害者浏览器中读取页面内的 CSRF Token，再携带获取到的 Token 完成 CSRF 修改操作，实现复合攻击。
 
@@ -35,7 +35,7 @@ category: "Web安全实验"
 ALTER TABLE message MODIFY content TEXT;
 ```
 
-## 四、实验步骤 & Payload
+## 四、步骤 & Payload
 
 ### 步骤 1：提交存储型 XSS 恶意脚本
 
@@ -75,7 +75,7 @@ fetch("http://127.0.0.1/pikachu/vul/csrf/csrftoken/token_get_edit.php")
 http://127.0.0.1/pikachu/vul/csrf/csrftoken/token_get_edit.php?sex=1&phonenum=hacked&add=hacked&email=hacked@test.com&token=829816b1cbc462622f579156448&submit=submit
 ```
 
-## 五、实验结果
+## 五、结果
 
 访问构造好的链接后，服务端校验 Token 通过，执行修改操作。
 刷新用户资料编辑页面，可见：
@@ -96,6 +96,6 @@ http://127.0.0.1/pikachu/vul/csrf/csrftoken/token_get_edit.php?sex=1&phonenum=ha
 4. **CSRF 策略加固**：Token 绑定用户会话、缩短 Token 有效期，同时配合 Referer / Origin 校验。
 5. **输入过滤**：对留言、评论等提交点做安全校验，不依赖单一黑名单过滤。
 
-## 七、实验总结
+## 七、总结
 
 该实验证明：CSRF Token 可以抵御普通跨站请求伪造，但如果网站同时存在 XSS 漏洞，Token 依然可能被窃取。安全防护不能只单独部署 CSRF 防护，需要配套 XSS 防御形成整体防护体系。
